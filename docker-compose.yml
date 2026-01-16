@@ -1,0 +1,28 @@
+# CmdTrace TUI - Docker 기반 DEB 패키지 빌드 서비스
+# 사용법: docker-compose run --rm build
+
+version: '3.8'
+
+services:
+  build:
+    build:
+      context: .
+      dockerfile: cmdtrace-tui/Dockerfile
+      target: packager
+    volumes:
+      # 빌드 결과물 출력 디렉토리
+      - ./cmdtrace-tui/build:/output
+    command: >
+      sh -c "cp /package/output.deb /output/cmdtrace-tui_2.4.0_amd64.deb &&
+             echo '빌드 완료: cmdtrace-tui/build/cmdtrace-tui_2.4.0_amd64.deb'"
+
+  # DEB 패키지만 추출하는 서비스
+  extract:
+    build:
+      context: .
+      dockerfile: cmdtrace-tui/Dockerfile
+      target: output
+    volumes:
+      - ./cmdtrace-tui/build:/output
+    entrypoint: [""]
+    command: ["cp", "/cmdtrace-tui.deb", "/output/cmdtrace-tui_2.4.0_amd64.deb"]

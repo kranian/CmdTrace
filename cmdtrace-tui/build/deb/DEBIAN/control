@@ -1,0 +1,17 @@
+Package: cmdtrace-tui
+Version: 2.4.0
+Section: utils
+Priority: optional
+Architecture: amd64
+Depends: libc6 (>= 2.31), libcurl4
+Maintainer: CmdTrace Team <cmdtrace@example.com>
+Description: CmdTrace TUI - Claude Code 세션 브라우저
+ CmdTrace TUI는 Claude Code 세션을 터미널에서 탐색하고
+ 검색할 수 있는 텍스트 사용자 인터페이스 애플리케이션입니다.
+ .
+ 주요 기능:
+  - 세션 목록 탐색
+  - 실시간 검색
+  - 메시지 상세 보기
+  - 키보드 네비게이션
+Homepage: https://github.com/cmdtrace/cmdtrace
