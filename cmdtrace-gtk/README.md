@@ -164,6 +164,27 @@ python -m build
 pyinstaller --onefile --windowed src/cmdtrace_gtk/main.py
 ```
 
+## 변경 이력
+
+### v1.1.0 (2026-01-17)
+
+**버그 수정**
+- 세션 선택 시 메시지가 표시되지 않는 버그 수정 (Double GLib.idle_add 문제)
+- 예외 발생 시에도 로딩 상태가 정상적으로 해제되도록 개선
+
+**아키텍처 개선**
+- SessionService의 콜백 패턴 정리 (호출자가 스레드 안전성 담당)
+- 의존성 주입(DI) 패턴 적용
+- JSONL 스트리밍 파싱 구현
+
+### v1.0.0 (2025-01-17)
+
+- 초기 릴리스
+- GTK 4 + Libadwaita 기반 GNOME 네이티브 UI
+- Claude Code 및 OpenCode 세션 지원
+- 검색 및 필터링 기능
+- 키보드 단축키 지원
+
 ## 라이선스
 
 MIT License
