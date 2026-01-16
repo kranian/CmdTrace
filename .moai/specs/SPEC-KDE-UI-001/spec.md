@@ -1,7 +1,7 @@
 ---
 id: SPEC-KDE-UI-001
 version: "1.0.0"
-status: "draft"
+status: "implemented"
 created: "2026-01-16"
 updated: "2026-01-16"
 author: "kranian"
