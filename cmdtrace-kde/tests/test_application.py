@@ -136,31 +136,38 @@ class TestMainEntry:
         from cmdtrace_kde.main import main
 
         # Mock the Qt application to prevent actual GUI
+        # Create mock objects with proper return values
+        mock_app = MagicMock()
+        mock_app.exec.return_value = 0
+
+        mock_engine = MagicMock()
+        mock_engine.rootObjects.return_value = [MagicMock()]
+
+        # Create mock modules with pre-configured classes
+        mock_qtcore = MagicMock()
+        mock_qtgui = MagicMock()
+        mock_qtgui.QGuiApplication.return_value = mock_app
+
+        mock_qtqml = MagicMock()
+        mock_qtqml.QQmlApplicationEngine.return_value = mock_engine
+
         # Patch at PyQt6 module level since imports are inside main()
         with patch.dict("sys.modules", {
             "PyQt6": MagicMock(),
-            "PyQt6.QtCore": MagicMock(),
-            "PyQt6.QtGui": MagicMock(),
-            "PyQt6.QtQml": MagicMock(),
+            "PyQt6.QtCore": mock_qtcore,
+            "PyQt6.QtGui": mock_qtgui,
+            "PyQt6.QtQml": mock_qtqml,
         }):
-            mock_app = MagicMock()
-            mock_app.exec.return_value = 0
+            with patch("cmdtrace_kde.main.CmdTraceApplication") as MockCmdTrace:
+                mock_cmdtrace = MagicMock()
+                mock_cmdtrace.main_qml_path = MagicMock()
+                mock_cmdtrace.main_qml_path.exists.return_value = True
+                mock_cmdtrace.get_qml_import_paths.return_value = []
+                MockCmdTrace.return_value = mock_cmdtrace
 
-            mock_engine = MagicMock()
-            mock_engine.rootObjects.return_value = [MagicMock()]
+                result = main([])
 
-            with patch("PyQt6.QtGui.QGuiApplication", return_value=mock_app):
-                with patch("PyQt6.QtQml.QQmlApplicationEngine", return_value=mock_engine):
-                    with patch("cmdtrace_kde.main.CmdTraceApplication") as MockCmdTrace:
-                        mock_cmdtrace = MagicMock()
-                        mock_cmdtrace.main_qml_path = MagicMock()
-                        mock_cmdtrace.main_qml_path.exists.return_value = True
-                        mock_cmdtrace.get_qml_import_paths.return_value = []
-                        MockCmdTrace.return_value = mock_cmdtrace
-
-                        result = main([])
-
-                        assert isinstance(result, int)
+                assert isinstance(result, int)
 
     def test_main_creates_application(self):
         """main() should create CmdTraceApplication."""
