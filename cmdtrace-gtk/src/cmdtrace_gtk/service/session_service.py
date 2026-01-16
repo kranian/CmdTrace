@@ -12,7 +12,7 @@ import uuid
 from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 # GLib은 GTK 환경에서만 필요 (테스트 시에는 모의 객체 사용)
 if not os.getenv("CMDTRACE_SKIP_GTK"):
@@ -71,7 +71,7 @@ class SessionService:
     async def load_sessions(
         self,
         agent_type: AgentType,
-        callback: callable | None = None
+        callback: Callable | None = None
     ) -> list[Session]:
         """
         지정된 에이전트 유형의 세션 로드
@@ -91,14 +91,16 @@ class SessionService:
             else:
                 sessions = []
 
-            # 콜백이 제공된 경우 GTK 메인 스레드에서 실행
+            # 콜백이 제공된 경우 호출 (호출자가 이미 GLib.idle_add로 감쌈)
             if callback:
-                GLib.idle_add(lambda: callback(sessions))
+                callback(sessions)
 
             return sessions
 
         except Exception as e:
             logger.error(f"세션 로드 중 오류 발생: {e}", exc_info=True)
+            if callback:
+                callback([])
             return []
 
     async def _load_claude_sessions(self) -> list[Session]:
@@ -441,7 +443,7 @@ class SessionService:
         self,
         session: Session,
         agent_type: AgentType,
-        callback: callable | None = None
+        callback: Callable | None = None
     ) -> list[Message]:
         """
         세션의 메시지 로드
@@ -462,13 +464,16 @@ class SessionService:
             else:
                 messages = []
 
+            # 콜백이 제공된 경우 호출 (호출자가 이미 GLib.idle_add로 감쌈)
             if callback:
-                GLib.idle_add(lambda: callback(messages))
+                callback(messages)
 
             return messages
 
         except Exception as e:
             logger.error(f"메시지 로드 중 오류: {e}", exc_info=True)
+            if callback:
+                callback([])
             return []
 
     async def _load_claude_messages(self, session: Session) -> list[Message]:
@@ -698,7 +703,7 @@ class SessionService:
     async def load_session_insights(
         self,
         session: Session,
-        callback: callable | None = None
+        callback: Callable | None = None
     ) -> SessionInsights:
         """
         세션 인사이트 로드 (토큰 사용량, 도구 호출, 훅 이벤트 등)

@@ -19,8 +19,8 @@ class TestDBusServiceCLIBridgeIntegration:
     @pytest.mark.asyncio
     async def test_list_sessions_flow(self):
         """D-Bus ListSessions should properly invoke CLI Bridge."""
-        from src.dbus.service import SessionService
-        from src.service.models import Session
+        from cmdtrace_kde.dbus.service import SessionService
+        from cmdtrace_kde.service.models import Session
 
         # Create Session objects that CLI Bridge would return
         session_data = {
@@ -50,8 +50,8 @@ class TestDBusServiceCLIBridgeIntegration:
     @pytest.mark.asyncio
     async def test_get_session_with_insights_flow(self):
         """D-Bus GetSessionWithInsights should properly invoke CLI Bridge with insights flag."""
-        from src.dbus.service import SessionService
-        from src.service.models import Session
+        from cmdtrace_kde.dbus.service import SessionService
+        from cmdtrace_kde.service.models import Session
 
         sample_session = {
             "sessionId": "test-session-002",
@@ -83,7 +83,7 @@ class TestDBusServiceCLIBridgeIntegration:
     @pytest.mark.asyncio
     async def test_search_flow(self):
         """D-Bus Search should properly invoke CLI Bridge search."""
-        from src.dbus.service import SessionService
+        from cmdtrace_kde.dbus.service import SessionService
 
         with patch("src.dbus.service.CLIBridge") as MockBridge:
             mock_bridge = MagicMock()
@@ -107,7 +107,7 @@ class TestApplicationDBusIntegration:
     def test_application_initializes_dbus_service(self):
         """Application should properly initialize D-Bus service."""
         from cmdtrace_kde.application import CmdTraceApplication
-        from src.dbus.service import SessionService
+        from cmdtrace_kde.dbus.service import SessionService
 
         app = CmdTraceApplication()
 
@@ -145,7 +145,7 @@ class TestModelCLIBridgeIntegration:
 
     def test_session_from_cli_json(self):
         """Session model should properly parse CLI JSON output."""
-        from src.service.models import Session
+        from cmdtrace_kde.service.models import Session
 
         cli_json = {
             "sessionId": "abc123-def456",
@@ -170,7 +170,7 @@ class TestModelCLIBridgeIntegration:
 
     def test_session_list_from_cli_json(self):
         """Session list should properly parse CLI JSON array output."""
-        from src.service.models import Session
+        from cmdtrace_kde.service.models import Session
 
         cli_json_list = [
             {
@@ -204,8 +204,8 @@ class TestEndToEndWorkflow:
     @pytest.mark.asyncio
     async def test_session_list_to_display_flow(self):
         """Test flow from CLI output to display-ready format."""
-        from src.dbus.service import SessionService
-        from src.service.models import Session
+        from cmdtrace_kde.dbus.service import SessionService
+        from cmdtrace_kde.service.models import Session
 
         cli_output_data = {
             "sessionId": "e2e-session-001",
@@ -245,8 +245,8 @@ class TestEndToEndWorkflow:
     @pytest.mark.asyncio
     async def test_session_detail_flow(self):
         """Test flow from session ID to session detail."""
-        from src.dbus.service import SessionService
-        from src.service.models import Session
+        from cmdtrace_kde.dbus.service import SessionService
+        from cmdtrace_kde.service.models import Session
 
         session_detail = {
             "sessionId": "detail-session-001",
@@ -281,8 +281,8 @@ class TestEndToEndWorkflow:
     @pytest.mark.asyncio
     async def test_search_to_result_flow(self):
         """Test flow from search query to results."""
-        from src.dbus.service import SessionService
-        from src.service.models import Session
+        from cmdtrace_kde.dbus.service import SessionService
+        from cmdtrace_kde.service.models import Session
 
         search_result_data = {
             "sessionId": "search-result-001",
@@ -324,8 +324,8 @@ class TestErrorHandlingIntegration:
     @pytest.mark.asyncio
     async def test_cli_error_propagates_through_dbus(self):
         """CLI errors should propagate correctly through D-Bus service."""
-        from src.dbus.service import SessionService
-        from src.service.cli_bridge import CLIError
+        from cmdtrace_kde.dbus.service import SessionService
+        from cmdtrace_kde.service.cli_bridge import CLIError
 
         with patch("src.dbus.service.CLIBridge") as MockBridge:
             mock_bridge = MagicMock()
@@ -344,8 +344,8 @@ class TestErrorHandlingIntegration:
     @pytest.mark.asyncio
     async def test_session_not_found_error(self):
         """Session not found should be handled gracefully."""
-        from src.dbus.service import SessionService
-        from src.service.cli_bridge import SessionNotFoundError
+        from cmdtrace_kde.dbus.service import SessionService
+        from cmdtrace_kde.service.cli_bridge import SessionNotFoundError
 
         with patch("src.dbus.service.CLIBridge") as MockBridge:
             mock_bridge = MagicMock()

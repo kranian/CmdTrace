@@ -9,7 +9,8 @@ packages = [{include = "cmdtrace_kde", from = "src"}]
 [tool.poetry.dependencies]
 python = "^3.10"
 dbus-next = "^0.2.3"
-PyQt6 = "^6.4"
+PyQt5 = "^5.15"
+
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^7.0"

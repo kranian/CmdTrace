@@ -85,28 +85,28 @@ class TestDBusServiceCreation:
 
     def test_service_creation(self):
         """SessionService should be creatable."""
-        from src.dbus.service import SessionService
+        from cmdtrace_kde.dbus.service import SessionService
 
         service = SessionService()
         assert service is not None
 
     def test_service_with_custom_cli_path(self):
         """SessionService should accept custom CLI path."""
-        from src.dbus.service import SessionService
+        from cmdtrace_kde.dbus.service import SessionService
 
         service = SessionService(cli_path="/custom/path/cmdtrace")
         assert service.cli_path == "/custom/path/cmdtrace"
 
     def test_service_with_custom_timeout(self):
         """SessionService should accept custom timeout."""
-        from src.dbus.service import SessionService
+        from cmdtrace_kde.dbus.service import SessionService
 
         service = SessionService(timeout=60)
         assert service.timeout == 60
 
     def test_service_default_values(self):
         """SessionService should have sensible defaults."""
-        from src.dbus.service import SessionService
+        from cmdtrace_kde.dbus.service import SessionService
 
         service = SessionService()
         assert service.cli_path == "cmdtrace"
@@ -119,7 +119,7 @@ class TestDBusServiceListSessions:
     @pytest.mark.asyncio
     async def test_list_sessions_returns_json_string(self, sample_sessions_list):
         """ListSessions should return JSON string."""
-        from src.dbus.service import SessionService
+        from cmdtrace_kde.dbus.service import SessionService
 
         with patch("src.dbus.service.CLIBridge") as MockBridge:
             mock_bridge = MagicMock()
@@ -136,7 +136,7 @@ class TestDBusServiceListSessions:
     @pytest.mark.asyncio
     async def test_list_sessions_with_limit(self, sample_sessions_list):
         """ListSessions should respect limit parameter."""
-        from src.dbus.service import SessionService
+        from cmdtrace_kde.dbus.service import SessionService
 
         with patch("src.dbus.service.CLIBridge") as MockBridge:
             mock_bridge = MagicMock()
@@ -151,8 +151,8 @@ class TestDBusServiceListSessions:
     @pytest.mark.asyncio
     async def test_list_sessions_error_handling(self):
         """ListSessions should handle errors gracefully."""
-        from src.dbus.service import SessionService
-        from src.service.cli_bridge import CLIError
+        from cmdtrace_kde.dbus.service import SessionService
+        from cmdtrace_kde.service.cli_bridge import CLIError
 
         with patch("src.dbus.service.CLIBridge") as MockBridge:
             mock_bridge = MagicMock()
@@ -175,8 +175,8 @@ class TestDBusServiceGetSession:
     @pytest.mark.asyncio
     async def test_get_session_returns_json(self, sample_session_json):
         """GetSession should return JSON string."""
-        from src.dbus.service import SessionService
-        from src.service.models import Session
+        from cmdtrace_kde.dbus.service import SessionService
+        from cmdtrace_kde.service.models import Session
 
         with patch("src.dbus.service.CLIBridge") as MockBridge:
             mock_session = Session.from_dict(sample_session_json)
@@ -193,8 +193,8 @@ class TestDBusServiceGetSession:
     @pytest.mark.asyncio
     async def test_get_session_with_messages(self, sample_session_json):
         """GetSession should pass include_messages flag."""
-        from src.dbus.service import SessionService
-        from src.service.models import Session
+        from cmdtrace_kde.dbus.service import SessionService
+        from cmdtrace_kde.service.models import Session
 
         with patch("src.dbus.service.CLIBridge") as MockBridge:
             mock_session = Session.from_dict(sample_session_json)
@@ -212,8 +212,8 @@ class TestDBusServiceGetSession:
     @pytest.mark.asyncio
     async def test_get_session_not_found(self):
         """GetSession should handle not found error."""
-        from src.dbus.service import SessionService
-        from src.service.cli_bridge import SessionNotFoundError
+        from cmdtrace_kde.dbus.service import SessionService
+        from cmdtrace_kde.service.cli_bridge import SessionNotFoundError
 
         with patch("src.dbus.service.CLIBridge") as MockBridge:
             mock_bridge = MagicMock()
@@ -236,8 +236,8 @@ class TestDBusServiceGetSessionWithInsights:
     @pytest.mark.asyncio
     async def test_get_session_with_insights(self, sample_session_json, sample_insights_json):
         """GetSessionWithInsights should return session with insights."""
-        from src.dbus.service import SessionService
-        from src.service.models import Session
+        from cmdtrace_kde.dbus.service import SessionService
+        from cmdtrace_kde.service.models import Session
 
         combined = {**sample_session_json, "insights": sample_insights_json}
 
@@ -262,7 +262,7 @@ class TestDBusServiceSearch:
     @pytest.mark.asyncio
     async def test_search_returns_json(self, sample_sessions_list):
         """Search should return JSON string."""
-        from src.dbus.service import SessionService
+        from cmdtrace_kde.dbus.service import SessionService
 
         with patch("src.dbus.service.CLIBridge") as MockBridge:
             mock_bridge = MagicMock()
@@ -278,7 +278,7 @@ class TestDBusServiceSearch:
     @pytest.mark.asyncio
     async def test_search_with_query_and_limit(self):
         """Search should pass query and limit."""
-        from src.dbus.service import SessionService
+        from cmdtrace_kde.dbus.service import SessionService
 
         with patch("src.dbus.service.CLIBridge") as MockBridge:
             mock_bridge = MagicMock()
@@ -299,8 +299,8 @@ class TestDBusServiceResumeSession:
     @pytest.mark.asyncio
     async def test_resume_session_launches_terminal(self, sample_session_json):
         """ResumeSession should launch terminal with claude --resume."""
-        from src.dbus.service import SessionService
-        from src.service.models import Session
+        from cmdtrace_kde.dbus.service import SessionService
+        from cmdtrace_kde.service.models import Session
 
         with patch("src.dbus.service.CLIBridge") as MockBridge:
             mock_session = Session.from_dict(sample_session_json)
@@ -323,8 +323,8 @@ class TestDBusServiceResumeSession:
     @pytest.mark.asyncio
     async def test_resume_session_not_found(self):
         """ResumeSession should return False if session not found."""
-        from src.dbus.service import SessionService
-        from src.service.cli_bridge import SessionNotFoundError
+        from cmdtrace_kde.dbus.service import SessionService
+        from cmdtrace_kde.service.cli_bridge import SessionNotFoundError
 
         with patch("src.dbus.service.CLIBridge") as MockBridge:
             mock_bridge = MagicMock()
@@ -345,7 +345,7 @@ class TestDBusServiceCheckCLIStatus:
     @pytest.mark.asyncio
     async def test_check_cli_available(self):
         """CheckCLIStatus should return True when CLI is available."""
-        from src.dbus.service import SessionService
+        from cmdtrace_kde.dbus.service import SessionService
 
         with patch("subprocess.run") as mock_run:
             mock_run.return_value = MagicMock(
@@ -363,7 +363,7 @@ class TestDBusServiceCheckCLIStatus:
     @pytest.mark.asyncio
     async def test_check_cli_not_available(self):
         """CheckCLIStatus should return False when CLI is not found."""
-        from src.dbus.service import SessionService
+        from cmdtrace_kde.dbus.service import SessionService
 
         with patch("subprocess.run") as mock_run:
             mock_run.side_effect = FileNotFoundError("cmdtrace not found")
@@ -380,14 +380,14 @@ class TestDBusServiceProperties:
 
     def test_cli_path_property_read(self):
         """CLIPath property should be readable."""
-        from src.dbus.service import SessionService
+        from cmdtrace_kde.dbus.service import SessionService
 
         service = SessionService(cli_path="/custom/cmdtrace")
         assert service.CLIPath == "/custom/cmdtrace"
 
     def test_cli_path_property_write(self):
         """CLIPath property should be writable."""
-        from src.dbus.service import SessionService
+        from cmdtrace_kde.dbus.service import SessionService
 
         service = SessionService()
         service.CLIPath = "/new/path/cmdtrace"
@@ -395,14 +395,14 @@ class TestDBusServiceProperties:
 
     def test_timeout_property_read(self):
         """Timeout property should be readable."""
-        from src.dbus.service import SessionService
+        from cmdtrace_kde.dbus.service import SessionService
 
         service = SessionService(timeout=45)
         assert service.Timeout == 45
 
     def test_timeout_property_write(self):
         """Timeout property should be writable."""
-        from src.dbus.service import SessionService
+        from cmdtrace_kde.dbus.service import SessionService
 
         service = SessionService()
         service.Timeout = 90
@@ -414,7 +414,7 @@ class TestDBusServiceSignals:
 
     def test_service_has_signal_methods(self):
         """SessionService should have signal emission methods."""
-        from src.dbus.service import SessionService
+        from cmdtrace_kde.dbus.service import SessionService
 
         service = SessionService()
 
@@ -426,7 +426,7 @@ class TestDBusServiceSignals:
     @pytest.mark.asyncio
     async def test_loading_state_during_list_sessions(self):
         """ListSessions should emit loading state signals."""
-        from src.dbus.service import SessionService
+        from cmdtrace_kde.dbus.service import SessionService
 
         with patch("src.dbus.service.CLIBridge") as MockBridge:
             mock_bridge = MagicMock()

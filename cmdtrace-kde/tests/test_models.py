@@ -17,17 +17,17 @@ class TestMessageRole:
 
     def test_user_role_exists(self):
         """MessageRole should have USER value."""
-        from src.service.models import MessageRole
+        from cmdtrace_kde.service.models import MessageRole
         assert MessageRole.USER == "user"
 
     def test_assistant_role_exists(self):
         """MessageRole should have ASSISTANT value."""
-        from src.service.models import MessageRole
+        from cmdtrace_kde.service.models import MessageRole
         assert MessageRole.ASSISTANT == "assistant"
 
     def test_role_from_string(self):
         """MessageRole should be creatable from string."""
-        from src.service.models import MessageRole
+        from cmdtrace_kde.service.models import MessageRole
         assert MessageRole("user") == MessageRole.USER
         assert MessageRole("assistant") == MessageRole.ASSISTANT
 
@@ -37,7 +37,7 @@ class TestMessage:
 
     def test_message_creation_basic(self):
         """Message should be creatable with required fields."""
-        from src.service.models import Message, MessageRole
+        from cmdtrace_kde.service.models import Message, MessageRole
 
         msg = Message(
             role=MessageRole.USER,
@@ -49,7 +49,7 @@ class TestMessage:
 
     def test_message_with_timestamp(self):
         """Message should accept optional timestamp."""
-        from src.service.models import Message, MessageRole
+        from cmdtrace_kde.service.models import Message, MessageRole
 
         ts = datetime(2026, 1, 16, 10, 30, 0, tzinfo=timezone.utc)
         msg = Message(
@@ -62,7 +62,7 @@ class TestMessage:
 
     def test_message_from_json(self, sample_message_json):
         """Message should be deserializable from JSON dict."""
-        from src.service.models import Message, MessageRole
+        from cmdtrace_kde.service.models import Message, MessageRole
 
         msg = Message.from_dict(sample_message_json)
 
@@ -72,7 +72,7 @@ class TestMessage:
 
     def test_message_to_dict(self):
         """Message should be serializable to dict."""
-        from src.service.models import Message, MessageRole
+        from cmdtrace_kde.service.models import Message, MessageRole
 
         ts = datetime(2026, 1, 16, 10, 30, 0, tzinfo=timezone.utc)
         msg = Message(
@@ -93,7 +93,7 @@ class TestSession:
 
     def test_session_creation_minimal(self):
         """Session should be creatable with minimal required fields."""
-        from src.service.models import Session
+        from cmdtrace_kde.service.models import Session
 
         session = Session(
             id="abc123-def456",
@@ -108,7 +108,7 @@ class TestSession:
 
     def test_session_creation_full(self, sample_session_json):
         """Session should be creatable with all fields."""
-        from src.service.models import Session
+        from cmdtrace_kde.service.models import Session
 
         session = Session.from_dict(sample_session_json)
 
@@ -124,7 +124,7 @@ class TestSession:
 
     def test_session_from_json_list(self, sample_sessions_list):
         """Session.from_dict_list should parse list of sessions."""
-        from src.service.models import Session
+        from cmdtrace_kde.service.models import Session
 
         sessions = Session.from_dict_list(sample_sessions_list)
 
@@ -134,7 +134,7 @@ class TestSession:
 
     def test_session_to_dict(self):
         """Session should be serializable to dict."""
-        from src.service.models import Session
+        from cmdtrace_kde.service.models import Session
 
         session = Session(
             id="test-id",
@@ -155,7 +155,7 @@ class TestSession:
 
     def test_session_resume_id(self):
         """Session should provide resume_id for CLI command."""
-        from src.service.models import Session
+        from cmdtrace_kde.service.models import Session
 
         session = Session(
             id="abc123-def456",
@@ -169,7 +169,7 @@ class TestSession:
 
     def test_session_resume_id_from_filename(self):
         """Session resume_id should strip .jsonl extension."""
-        from src.service.models import Session
+        from cmdtrace_kde.service.models import Session
 
         session = Session(
             id="path/to/session",
@@ -183,7 +183,7 @@ class TestSession:
 
     def test_session_display_title_with_custom_name(self):
         """Session display_title should prefer custom_name."""
-        from src.service.models import Session
+        from cmdtrace_kde.service.models import Session
 
         session = Session(
             id="test",
@@ -198,7 +198,7 @@ class TestSession:
 
     def test_session_display_title_without_custom_name(self):
         """Session display_title should fallback to preview prefix."""
-        from src.service.models import Session
+        from cmdtrace_kde.service.models import Session
 
         long_preview = "A" * 100
         session = Session(
@@ -213,7 +213,7 @@ class TestSession:
 
     def test_session_date_group_today(self):
         """Session date_group should return 'Today' for today's sessions."""
-        from src.service.models import Session
+        from cmdtrace_kde.service.models import Session
 
         session = Session(
             id="test",
@@ -226,7 +226,7 @@ class TestSession:
 
     def test_session_with_messages(self):
         """Session should accept optional messages list."""
-        from src.service.models import Session, Message, MessageRole
+        from cmdtrace_kde.service.models import Session, Message, MessageRole
 
         messages = [
             Message(role=MessageRole.USER, content="Hi"),
@@ -250,7 +250,7 @@ class TestSessionInsights:
 
     def test_insights_from_json(self, sample_insights_json):
         """SessionInsights should be deserializable from JSON."""
-        from src.service.models import SessionInsights
+        from cmdtrace_kde.service.models import SessionInsights
 
         insights = SessionInsights.from_dict(sample_insights_json)
 
@@ -260,7 +260,7 @@ class TestSessionInsights:
 
     def test_insights_estimated_cost(self, sample_insights_json):
         """SessionInsights should calculate estimated cost."""
-        from src.service.models import SessionInsights
+        from cmdtrace_kde.service.models import SessionInsights
 
         insights = SessionInsights.from_dict(sample_insights_json)
 
@@ -269,7 +269,7 @@ class TestSessionInsights:
 
     def test_insights_formatted_duration(self, sample_insights_json):
         """SessionInsights should format duration."""
-        from src.service.models import SessionInsights
+        from cmdtrace_kde.service.models import SessionInsights
 
         insights = SessionInsights.from_dict(sample_insights_json)
 
@@ -278,7 +278,7 @@ class TestSessionInsights:
 
     def test_insights_token_usage(self, sample_insights_json):
         """SessionInsights should provide token usage breakdown."""
-        from src.service.models import SessionInsights
+        from cmdtrace_kde.service.models import SessionInsights
 
         insights = SessionInsights.from_dict(sample_insights_json)
 

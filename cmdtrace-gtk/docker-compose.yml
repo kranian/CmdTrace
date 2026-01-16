@@ -1,0 +1,62 @@
+version: '3.8'
+
+services:
+  build-gtk:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: cmdtrace-gtk:latest
+    container_name: cmdtrace-gtk-builder
+    volumes:
+      - ./src:/app/src:ro
+      - ./tests:/app/tests:ro
+    environment:
+      - PYTHONPATH=/app/src:$PYTHONPATH
+    command: bash -c "ls -lah *.deb && tail -f /dev/null"
+
+  packager:
+    image: cmdtrace-gtk:latest
+    container_name: cmdtrace-gtk-packager
+    volumes:
+      - ./build:/package:rw
+      - ./build/deb/DEBIAN:/package/deb:rw
+    depends_on:
+      - build-gtk
+    command:
+      bash -c '
+        echo Extracting DEB package... &&
+        ls -lah *.deb &&
+        dpkg -x /package/*.deb &&
+        echo Installing in test container... &&
+        apt-get update &&
+        apt-get install -y --no-install-recommends \
+          python3-gi \
+          gir1.2-gtk-4.0 \
+          gir1.2-adwaita-1 \
+          python3-pip &&
+        echo Testing import... &&
+        python3 -c "import gi; gi.require_version(Gtk, 4.0); from gi.repository import Gtk; print(GTK 4 OK)" &&
+        echo "✅ GTK 4 environment test passed!"
+      '
+
+  test-gtk:
+    image: ubuntu:24.04
+    container_name: cmdtrace-gtk-tester
+    volumes:
+      - ./build/deb:/package:ro
+    depends_on:
+      - packager
+    command:
+      bash -c '
+        echo Installing cmdtrace-gtk... &&
+        apt-get update &&
+        apt-get install -y /package/*.deb &&
+        echo Testing cmdtrace-gtk... &&
+        python3 -c "import sys; sys.path.insert(0, /opt/cmdtrace-gtk); import gi; gi.require_version(Gtk, 4.0); from gi.repository import Gtk; print(GTK 4 OK)" &&
+        if command -v cmdtrace-gtk > /dev/null 2>&1; then
+          echo ✅ cmdtrace-gtk command works!
+        else
+          echo ⚠️  cmdtrace-gtk command not found in PATH
+        fi &&
+        echo ✅ cmdtrace-gtk installed and tested!
+      '

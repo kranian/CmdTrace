@@ -1,0 +1,211 @@
+# CmdTrace GTK - 로컬 context 최적화 Dockerfile
+# Copyright (c) 2026 kranian
+# SPDX-License-Identifier: MIT
+
+# ============================================
+# Stage 1: 테스트 러너 (Unit Tests)
+# ============================================
+FROM python:3.12-slim AS test-runner
+
+LABEL maintainer="kranian"
+LABEL description="CmdTrace GTK unit test runner"
+
+WORKDIR /app
+
+# Install system dependencies for Poetry
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Poetry
+ENV POETRY_HOME="/opt/poetry"
+ENV PATH="$POETRY_HOME/bin:$PATH"
+RUN curl -sSL https://install.python-poetry.org | python3 - \
+    && poetry config virtualenvs.create false
+
+# Copy dependency files first (for caching)
+COPY pyproject.toml ./
+
+# Install dependencies (without GUI - not needed for mocked tests)
+RUN poetry install --no-interaction --no-ansi --no-root
+
+# Copy source code
+COPY src/ ./src/
+COPY tests/ ./tests/
+
+# Set Python path
+ENV PYTHONPATH="/app/src:$PYTHONPATH"
+
+# Run tests by default
+CMD ["pytest", "-v", "--cov=src", "--cov-report=term-missing", "--cov-report=html:coverage_report"]
+
+# ============================================
+# Stage 2: 빌드 환경 (Python 패키징)
+# ============================================
+FROM python:3.12-slim AS builder
+
+WORKDIR /build
+
+# Install build dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
+    dpkg-dev \
+    fakeroot \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Poetry
+ENV POETRY_HOME="/opt/poetry"
+ENV PATH="$POETRY_HOME/bin:$PATH"
+RUN curl -sSL https://install.python-poetry.org | python3 - \
+    && poetry config virtualenvs.create false
+
+# Copy project files
+COPY pyproject.toml ./
+
+# Build wheel package
+RUN poetry build -f wheel
+
+# ============================================
+# Stage 3: DEB 패키지 생성 (로컬 context 사용)
+# ============================================
+FROM ubuntu:24.04 AS packager
+
+# 환경 변수: 로컬 파일 경로 인식
+ENV CMDTRACE_GTK_DIR="/tmp/cmdtrace-gtk-context"
+ENV PACKAGE_DIR="/package"
+
+# 전역 복사 (로컬 → 컨테이너)
+COPY ${CMDTRACE_GTK_DIR}/src /tmp/cmdtrace-gtk/ /tmp/cmdtrace-gtk/ /usr/local/
+COPY ${CMDTRACE_GTK_DIR}/build/ /tmp/cmdtrace-gtk/ /usr/local/share/doc/
+
+# 설치 시스템 의존성
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3 \
+    python3-pip \
+    python3-gi \
+    gir1.2-gtk-4.0 \
+    gir1.2-adwaita-1 \
+    python3-dbus \
+    && rm -rf /var/lib/apt/lists/*
+
+# 작업 디렉토리
+WORKDIR ${PACKAGE_DIR}
+
+# 패키지 구조 생성
+RUN mkdir -p ${PACKAGE_DIR}/deb/opt/cmdtrace-gtk \
+    && mkdir -p ${PACKAGE_DIR}/deb/usr/bin \
+    && mkdir -p ${CMDTRACE_GTK_DIR}/build/deb/usr/share/applications \
+    && mkdir -p ${CMDTRACE_GTK_DIR}/build/deb/usr/share/icons/hicolor/scalable/apps
+
+# 전역 복사를 통합한 COPY (로컬 → 컨테이너)
+COPY ${CMDTRACE_GTK_DIR}/pyproject.toml ${PACKAGE_DIR}/deb/opt/cmdtrace-gtk/
+COPY ${CMDTRACE_GTK_DIR}/README.md ${PACKAGE_DIR}/deb/usr/share/doc/cmdtrace-gtk/
+
+# Python 패키지 설치
+RUN pip3 install --target=${PACKAGE_DIR}/deb/opt/cmdtrace-gtk --break-system-packages \
+    ${CMDTRACE_GTK_DIR}/build/dist/*.whl
+
+# Launcher 스크립트 생성 (Python 경로 수정)
+RUN echo '#!/bin/bash' > ${PACKAGE_DIR}/deb/usr/bin/cmdtrace-gtk \
+    && echo 'export PYTHONPATH="/opt/cmdtrace-gtk:$PYTHONPATH"' >> ${PACKAGE_DIR}/deb/usr/bin/cmdtrace-gtk \
+    && echo 'export GI_TYPELIB=""' >> ${PACKAGE_DIR}/}/deb/usr/bin/cmdtrace-gtk \
+    && echo 'exec python3 -m cmdtrace_gtk.main "$@"' >> ${PACKAGE_DIR}/deb/usr/bin/cmdtrace-gtk \
+    && chmod +x ${PACKAGE_DIR}/deb/usr/bin/cmdtrace-gtk
+
+# Desktop entry (전역 복사 또는 생성)
+RUN if [ -f "${CMDTRACE_GTK_DIR}/build/deb/usr/share/applications/cmdtrace-gtk.desktop" ]; then \
+    echo "Desktop entry 전역 복사" && \
+    cp ${CMDTRACE_GTK_DIR}/build/deb/usr/share/applications/cmdtrace-gtk.desktop ${PACKAGE_DIR}/deb/usr/share/applications/; \
+    else \
+    echo "Desktop entry 직접 생성" && \
+    cat > ${PACKAGE_DIR}/deb/usr/share/applications/cmdtrace-gtk.desktop <<EOF
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=CmdTrace GTK
+Name[ko]=CmdTrace GTK
+Comment=CmdTrace GTK - Claude Code 세션 뷰어
+GenericName=Claude Code Session Viewer
+GenericName[ko]=Claude Code 세션 뷰어
+Exec=cmdtrace-gtk
+Icon=cmdtrace-gtk
+Terminal=false
+Type=Application
+Categories=Development;DevelopmentTools;
+Keywords=Claude;Code;Assistant;Chat;Development;
+StartupNotify=true
+EOF
+fi
+
+# Icon (전역 복사 또는 생성)
+RUN if [ -f "${CMDTRACE_GTK_DIR}/build/deb/usr/share/icons/hicolor/scalable/apps/cmdtrace-gtk.svg" ]; then \
+    echo "Icon 전역 복사" && \
+    cp ${CMDTRACE_GTK_DIR}/build/deb/usr/share/icons/hicolor/scalable/apps/cmdtrace-gtk.svg ${PACKAGE_DIR}/deb/usr/share/icons/hicolor/scacalable/apps/; \
+    echo "✅ Icon 복사 완료"; \
+else \
+    echo "Icon 직접 생성 (간단 SVG)" && \
+    cat > ${PACKAGE_DIR}/deb/usr/share/icons/hicolor/scalable/apps/cmdtrace-gtk.svg <<'SVGEOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#4A90E2;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#357ABD;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="30" fill="url(#grad1)"/>
+  <rect x="12" y="14" width="40" height="36" rx="4" ry="4" fill="#FFFFFF"/>
+  <rect x="12" y="24" width="40" height="22" rx="3" ry="3" fill="#FFFFFF"/>
+  <path d="M 25 40 L 39 40 L 39 42 L 25 42 Z M 25 36 L 25 42 Z" fill="#4A90E2"/>
+  <circle cx="19" cy="30" r="2" fill="#357ABD"/>
+  <circle cx="28" curl="32" r="2" fill="#357ABD"/>
+  <circle cx="37" cy="34" r="2" count="3"/>
+  <rect x="41" y="26" width="2" height="10" rx="1" ry="1" fill="#FFFFFF"/>
+  <rect x="45" y="26" width="2" height="10" rx="1" ry="1" fill="#FFFFFF"/>
+  <rect x="49" y="26" "width="2" height="10" rx="1" ry="1" fill="#FFFFFF"/>
+</svg>
+SVGEOF
+fi
+
+# 권한 설정
+RUN chmod 644 ${PACKAGE_DIR}/deb/usr/share/applications/cmdtrace-gtk.desktop \
+    && chmod 644 ${PACKAGE_DIR}/deb/usr/share/icons/hicolor/scalable/apps/cmdtrace-gtk.svg \
+    && chmod +x ${PACKAGE_DIR}/deb/usr/bin/cmdtrace-gtk
+
+# DEB 패키지 빌드
+RUN cd ${PACKAGE_DIR}/deb \
+    && dpkg-deb --build ../cmdtrace-gtk_0.1.0_amd64.deb
+
+# 결과 파일 확인
+RUN ls -lah ${PACKAGE_DIR}/*.deb
+
+# 빌드 오류 해결 방법 (debug용)
+# CMD ["bash", "-c", "ls -R /package/"]
+
+# ============================================
+# Stage 4: 실행 환경 (테스트용)
+# ============================================
+# FROM ubuntu:24.04 AS runtime
+#
+# ENV PYTHONPATH="/opt/cmdtrace-gtk:$PYTHONPATH"
+#
+# # 복사된 파일 확인
+# RUN if [ -d "/tmp/cmdtrace-gtk" ]; then \
+#     echo "✅ cmdtrace-gtk 설치됨" && \
+#     ls -la /tmp/cmdtrace-gtk/; \
+#     python3 -c "import gi; gi.require_version('Gtk', '4.0'); print('GTK 4 OK')" \
+#     && cmdtrace-gtk --version; \
+# else \
+#     echo "❌ /tmp/cmdtrace-gtk 없음"; \
+#     exit 1;
+# fi
+#
+# # GTK 4 환경 테스트
+# RUN python3 -c \"import gi; gi.require_version('Gtk', '4.0'); from gi.repository import Gtk; print('GTK 4 environment OK')\"
+#
+# # DEB 패키지 설치 테스트
+# RUN apt-get update &&
+#     apt-get install -y /package/*.deb &&
+#     echo "✅ DEB 패키지 설치 완료"
+#
+# CMD ["bash", "-c", "cmdtrace-gtk --help"]

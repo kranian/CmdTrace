@@ -1,0 +1,47 @@
+[project]
+name = "cmdtrace-gtk"
+version = "0.1.0"
+description = "Claude Code CmdTrace GTK 4 Application"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "pygobject>=3.50.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-cov>=5.0.0",
+    "pyinstaller>=6.0.0",
+]
+
+[project.scripts]
+cmdtrace-gtk = "cmdtrace_gtk.main:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cmdtrace_gtk"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = [
+    "--strict-markers",
+    "--strict-config",
+    "--cov=src/cmdtrace_gtk",
+    "--cov-report=term-missing",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "C4"]
+ignore = ["E501"]  # Line length handled by formatter
+
+[tool.ruff.lint.isort]
+known-first-party = ["cmdtrace_gtk"]

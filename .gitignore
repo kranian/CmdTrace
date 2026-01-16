@@ -46,3 +46,129 @@ firebase-debug.log
 TestResults/
 coverage/
 .playwright-mcp/
+*.sqlite3
+.pytest_cache/
+*_backup_*/
+.DocumentRevisions-V100
+# ===========================================
+*.pyd
+# Version: 0.33.0
+.cursor/
+*.njsproj
+*.backup
+.vscode/
+.aws/config
+coverage.json
+*.swo
+api-key-*
+# Node.js (for docs/Nextra)
+.claude/skills/*/.env*
+Thumbs.db
+private-key*
+.netlify/
+.Spotlight-V100
+.claude/skills/*/*/*token*
+# Build Artifacts & Distribution
+venv/
+# Certificate files
+.claude/.env.local*
+.next/
+.nuxt/
+*.secret.*
+*-key.*
+# Skill-specific credentials
+.Trashes
+# IDE & Editors
+*~
+*.tsbuildinfo
+# Updated: 2026-01-10
+.LSOverride
+env/
+# MoAI-ADK Package Distribution .gitignore
+# Virtual Environments
+*.pfx
+*-api-key.*
+*-secret.*
+.claude/settings.local.*.json
+.venv/
+*.egg
+.TemporaryItems
+# Secrets and Credentials (CRITICAL)
+ehthumbs.db
+.claude/skills/*/*/*secret*
+# Python Cache & Bytecode
+.turbo/
+.fseventsd
+*_secret.*
+dist-ssr/
+.claude/skills/*/*/*key*
+.claude/settings.local.json
+# ============================================
+.coverage
+# Logs & Temporary Files
+*_secret=*
+# OS Files
+.aws/credentials
+secret-*.*
+.claude/local/
+dist/
+# Test Coverage
+.tscache/
+*.sln
+secret-key-*
+*.egg-info/
+*-secret-key.*
+*.sw?
+*_key.*
+out/
+# Backups
+# Environment files
+.firebase/
+*.sqlite
+.claude/skills/*/secrets/
+.env.*
+# FIXED: Issue #237 - Replaced overly broad *key* and *secret* patterns
+*.rdb
+*.db
+.env/
+# Cloud provider credentials
+!.env.example
+*.temp
+*.bak
+.directory
+*.suo
+htmlcov/
+*.pyc
+# Deployment & CI/CD
+*-backup/
+# Mac
+.moai-backups/
+.AppleDouble
+*.jks
+.ruff_cache/
+[Dd]esktop.ini
+.uv-cache/
+.vercel/
+.mypy_cache/
+.uv_cache/
+*.key.*
+# Windows
+# Purpose: Essential patterns for user projects
+# Claude Code Configuration
+# Private keys (specific patterns to avoid false positives)
+logs/
+*.backup/
+.#*
+*.sublime-workspace
+node_modules/
+*_token=*
+*.tmp
+*.swp
+# Build Tools & Frameworks
+# Credential patterns in environment files
+*.dbm
+*.sublime-project
+# Linux
+__pycache__/
+.VolumeIcon.icns
+*.pyo

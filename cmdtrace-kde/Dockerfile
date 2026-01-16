@@ -5,7 +5,7 @@
 # ============================================
 # Stage 1: 테스트 러너 (Unit Tests)
 # ============================================
-FROM python:3.10-slim AS test-runner
+FROM python:3.12-slim AS test-runner
 
 LABEL maintainer="kranian"
 LABEL description="CmdTrace KDE unit test runner"
@@ -42,7 +42,7 @@ CMD ["pytest", "-v", "--cov=src", "--cov-report=term-missing", "--cov-report=htm
 # ============================================
 # Stage 2: 빌드 환경 (DEB 패키징)
 # ============================================
-FROM python:3.10-slim AS builder
+FROM python:3.12-slim AS builder
 
 WORKDIR /build
 
@@ -70,7 +70,7 @@ RUN poetry build -f wheel
 # ============================================
 # Stage 3: DEB 패키지 생성
 # ============================================
-FROM ubuntu:22.04 AS packager
+FROM ubuntu:24.04 AS packager
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     python3 \
@@ -90,24 +90,19 @@ RUN mkdir -p /package/deb/opt/cmdtrace-kde \
     && mkdir -p /package/deb/usr/share/applications \
     && mkdir -p /package/deb/usr/share/icons/hicolor/scalable/apps
 
-# Install Python package to /opt
-RUN pip3 install --target=/package/deb/opt/cmdtrace-kde /package/*.whl
+RUN pip3 install --target=/package/deb/opt/cmdtrace-kde --break-system-packages \
+    PyQt5>=5.15.0 \
+    /package/*.whl
 
 # Create launcher script
 RUN echo '#!/bin/bash' > /package/deb/usr/bin/cmdtrace-kde \
     && echo 'export PYTHONPATH="/opt/cmdtrace-kde:$PYTHONPATH"' >> /package/deb/usr/bin/cmdtrace-kde \
+    && echo 'export QML2_IMPORT_PATH="/usr/lib/x86_64-linux-gnu/qt5/qml:$QML2_IMPORT_PATH"' >> /package/deb/usr/bin/cmdtrace-kde \
     && echo 'exec python3 -m cmdtrace_kde.main "$@"' >> /package/deb/usr/bin/cmdtrace-kde \
     && chmod 755 /package/deb/usr/bin/cmdtrace-kde
 
-# Create desktop entry
-RUN echo '[Desktop Entry]' > /package/deb/usr/share/applications/org.cmdtrace.kde.desktop \
-    && echo 'Name=CmdTrace' >> /package/deb/usr/share/applications/org.cmdtrace.kde.desktop \
-    && echo 'Comment=Claude Code Session Manager' >> /package/deb/usr/share/applications/org.cmdtrace.kde.desktop \
-    && echo 'Exec=cmdtrace-kde' >> /package/deb/usr/share/applications/org.cmdtrace.kde.desktop \
-    && echo 'Icon=org.cmdtrace.kde' >> /package/deb/usr/share/applications/org.cmdtrace.kde.desktop \
-    && echo 'Terminal=false' >> /package/deb/usr/share/applications/org.cmdtrace.kde.desktop \
-    && echo 'Type=Application' >> /package/deb/usr/share/applications/org.cmdtrace.kde.desktop \
-    && echo 'Categories=Development;Utility;' >> /package/deb/usr/share/applications/org.cmdtrace.kde.desktop
+# Copy DEBIAN control files
+COPY --from=builder /build/deb-template/DEBIAN /package/deb/DEBIAN
 
 # Calculate installed size and update control
 RUN INSTALLED_SIZE=$(du -sk /package/deb | cut -f1) && \

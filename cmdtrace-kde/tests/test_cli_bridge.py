@@ -19,7 +19,7 @@ class TestCLIBridgeSync:
 
     def test_cli_bridge_creation(self):
         """CLIBridge should be creatable with default CLI path."""
-        from src.service.cli_bridge import CLIBridge
+        from cmdtrace_kde.service.cli_bridge import CLIBridge
 
         bridge = CLIBridge()
         assert bridge is not None
@@ -27,7 +27,7 @@ class TestCLIBridgeSync:
 
     def test_cli_bridge_custom_path(self):
         """CLIBridge should accept custom CLI path."""
-        from src.service.cli_bridge import CLIBridge
+        from cmdtrace_kde.service.cli_bridge import CLIBridge
 
         bridge = CLIBridge(cli_path="/usr/local/bin/cmdtrace")
         assert bridge.cli_path == "/usr/local/bin/cmdtrace"
@@ -36,8 +36,8 @@ class TestCLIBridgeSync:
         self, mock_subprocess_run, sample_sessions_list
     ):
         """list_sessions should return list of Session objects."""
-        from src.service.cli_bridge import CLIBridge
-        from src.service.models import Session
+        from cmdtrace_kde.service.cli_bridge import CLIBridge
+        from cmdtrace_kde.service.models import Session
 
         # Mock successful CLI output
         mock_subprocess_run.return_value = MagicMock(
@@ -55,7 +55,7 @@ class TestCLIBridgeSync:
 
     def test_list_sessions_with_format_json(self, mock_subprocess_run):
         """list_sessions should call CLI with --format json."""
-        from src.service.cli_bridge import CLIBridge
+        from cmdtrace_kde.service.cli_bridge import CLIBridge
 
         mock_subprocess_run.return_value = MagicMock(
             returncode=0,
@@ -74,7 +74,7 @@ class TestCLIBridgeSync:
 
     def test_list_sessions_handles_empty_result(self, mock_subprocess_run):
         """list_sessions should handle empty session list."""
-        from src.service.cli_bridge import CLIBridge
+        from cmdtrace_kde.service.cli_bridge import CLIBridge
 
         mock_subprocess_run.return_value = MagicMock(
             returncode=0,
@@ -89,7 +89,7 @@ class TestCLIBridgeSync:
 
     def test_list_sessions_raises_on_cli_error(self, mock_subprocess_run):
         """list_sessions should raise CLIError on CLI failure."""
-        from src.service.cli_bridge import CLIBridge, CLIError
+        from cmdtrace_kde.service.cli_bridge import CLIBridge, CLIError
 
         mock_subprocess_run.return_value = MagicMock(
             returncode=1,
@@ -108,8 +108,8 @@ class TestCLIBridgeSync:
         self, mock_subprocess_run, sample_session_json
     ):
         """get_session should return Session with details."""
-        from src.service.cli_bridge import CLIBridge
-        from src.service.models import Session
+        from cmdtrace_kde.service.cli_bridge import CLIBridge
+        from cmdtrace_kde.service.models import Session
 
         mock_subprocess_run.return_value = MagicMock(
             returncode=0,
@@ -127,7 +127,7 @@ class TestCLIBridgeSync:
         self, mock_subprocess_run, sample_session_json, sample_insights_json
     ):
         """get_session with insights=True should include insights data."""
-        from src.service.cli_bridge import CLIBridge
+        from cmdtrace_kde.service.cli_bridge import CLIBridge
 
         # Combine session and insights in response
         combined = {**sample_session_json, "insights": sample_insights_json}
@@ -148,7 +148,7 @@ class TestCLIBridgeSync:
         self, mock_subprocess_run, sample_session_json
     ):
         """get_session with messages=True should include messages."""
-        from src.service.cli_bridge import CLIBridge
+        from cmdtrace_kde.service.cli_bridge import CLIBridge
 
         mock_subprocess_run.return_value = MagicMock(
             returncode=0,
@@ -165,7 +165,7 @@ class TestCLIBridgeSync:
 
     def test_get_session_not_found(self, mock_subprocess_run):
         """get_session should raise SessionNotFoundError when session doesn't exist."""
-        from src.service.cli_bridge import CLIBridge, SessionNotFoundError
+        from cmdtrace_kde.service.cli_bridge import CLIBridge, SessionNotFoundError
 
         mock_subprocess_run.return_value = MagicMock(
             returncode=1,
@@ -182,8 +182,8 @@ class TestCLIBridgeSync:
         self, mock_subprocess_run, sample_sessions_list
     ):
         """search should return list of matching sessions."""
-        from src.service.cli_bridge import CLIBridge
-        from src.service.models import Session
+        from cmdtrace_kde.service.cli_bridge import CLIBridge
+        from cmdtrace_kde.service.models import Session
 
         mock_subprocess_run.return_value = MagicMock(
             returncode=0,
@@ -199,7 +199,7 @@ class TestCLIBridgeSync:
 
     def test_search_with_operators(self, mock_subprocess_run):
         """search should pass query operators to CLI."""
-        from src.service.cli_bridge import CLIBridge
+        from cmdtrace_kde.service.cli_bridge import CLIBridge
 
         mock_subprocess_run.return_value = MagicMock(
             returncode=0,
@@ -217,7 +217,7 @@ class TestCLIBridgeSync:
 
     def test_search_empty_results(self, mock_subprocess_run):
         """search should handle no matches gracefully."""
-        from src.service.cli_bridge import CLIBridge
+        from cmdtrace_kde.service.cli_bridge import CLIBridge
 
         mock_subprocess_run.return_value = MagicMock(
             returncode=0,
@@ -237,8 +237,8 @@ class TestCLIBridgeAsync:
     @pytest.mark.asyncio
     async def test_async_list_sessions(self, sample_sessions_list):
         """list_sessions_async should return sessions asynchronously."""
-        from src.service.cli_bridge import CLIBridge
-        from src.service.models import Session
+        from cmdtrace_kde.service.cli_bridge import CLIBridge
+        from cmdtrace_kde.service.models import Session
 
         with patch("asyncio.create_subprocess_exec") as mock_exec:
             # Create mock process
@@ -259,8 +259,8 @@ class TestCLIBridgeAsync:
     @pytest.mark.asyncio
     async def test_async_get_session(self, sample_session_json):
         """get_session_async should return session asynchronously."""
-        from src.service.cli_bridge import CLIBridge
-        from src.service.models import Session
+        from cmdtrace_kde.service.cli_bridge import CLIBridge
+        from cmdtrace_kde.service.models import Session
 
         with patch("asyncio.create_subprocess_exec") as mock_exec:
             mock_process = AsyncMock()
@@ -280,8 +280,8 @@ class TestCLIBridgeAsync:
     @pytest.mark.asyncio
     async def test_async_search(self, sample_sessions_list):
         """search_async should search asynchronously."""
-        from src.service.cli_bridge import CLIBridge
-        from src.service.models import Session
+        from cmdtrace_kde.service.cli_bridge import CLIBridge
+        from cmdtrace_kde.service.models import Session
 
         with patch("asyncio.create_subprocess_exec") as mock_exec:
             mock_process = AsyncMock()
@@ -303,7 +303,7 @@ class TestCLIBridgeErrorHandling:
 
     def test_handles_json_parse_error(self, mock_subprocess_run):
         """CLIBridge should handle invalid JSON gracefully."""
-        from src.service.cli_bridge import CLIBridge, CLIError
+        from cmdtrace_kde.service.cli_bridge import CLIBridge, CLIError
 
         mock_subprocess_run.return_value = MagicMock(
             returncode=0,
@@ -320,7 +320,7 @@ class TestCLIBridgeErrorHandling:
 
     def test_handles_timeout(self, mock_subprocess_run):
         """CLIBridge should handle subprocess timeout."""
-        from src.service.cli_bridge import CLIBridge, CLITimeoutError
+        from cmdtrace_kde.service.cli_bridge import CLIBridge, CLITimeoutError
         import subprocess
 
         mock_subprocess_run.side_effect = subprocess.TimeoutExpired(
@@ -334,7 +334,7 @@ class TestCLIBridgeErrorHandling:
 
     def test_handles_cli_not_found(self, mock_subprocess_run):
         """CLIBridge should handle CLI not found error."""
-        from src.service.cli_bridge import CLIBridge, CLINotFoundError
+        from cmdtrace_kde.service.cli_bridge import CLIBridge, CLINotFoundError
 
         mock_subprocess_run.side_effect = FileNotFoundError(
             "cmdtrace not found"
@@ -351,14 +351,14 @@ class TestCLIBridgeConfiguration:
 
     def test_timeout_configuration(self):
         """CLIBridge should respect timeout configuration."""
-        from src.service.cli_bridge import CLIBridge
+        from cmdtrace_kde.service.cli_bridge import CLIBridge
 
         bridge = CLIBridge(timeout=60)
         assert bridge.timeout == 60
 
     def test_default_timeout(self):
         """CLIBridge should have reasonable default timeout."""
-        from src.service.cli_bridge import CLIBridge
+        from cmdtrace_kde.service.cli_bridge import CLIBridge
 
         bridge = CLIBridge()
         assert bridge.timeout >= 30  # At least 30 seconds

@@ -9,6 +9,9 @@ import logging
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
+import gi
+gi.require_version('Gtk', '4.0')
+gi.require_version('Adw', '1')
 from gi.repository import Adw, Gdk, Gio, Gtk
 
 from .service.session_service import SessionService

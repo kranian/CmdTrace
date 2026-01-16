@@ -98,7 +98,7 @@ class TestDBusIntegration:
     def test_dbus_service_is_session_service(self):
         """D-Bus service should be a SessionService instance."""
         from cmdtrace_kde.application import CmdTraceApplication
-        from src.dbus.service import SessionService
+        from cmdtrace_kde.dbus.service import SessionService
 
         app = CmdTraceApplication()
 

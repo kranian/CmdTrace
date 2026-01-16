@@ -18,9 +18,9 @@ from typing import Optional, TYPE_CHECKING
 
 # Type hints only - actual imports in main()
 if TYPE_CHECKING:
-    from PyQt6.QtCore import QUrl, QCoreApplication
-    from PyQt6.QtGui import QGuiApplication
-    from PyQt6.QtQml import QQmlApplicationEngine
+    from PyQt5.QtCore import QUrl, QCoreApplication
+    from PyQt5.QtGui import QGuiApplication
+    from PyQt5.QtQml import QQmlApplicationEngine
 
 from .application import CmdTraceApplication
 
@@ -37,20 +37,25 @@ def main(argv: Optional[list[str]] = None) -> int:
     Returns:
         int: Application exit code
     """
-    # Qt imports - handle both PyQt6 and PySide6
+    # Qt imports - handle PyQt5, PyQt6, and PySide6
     try:
-        from PyQt6.QtCore import QUrl, QCoreApplication
-        from PyQt6.QtGui import QGuiApplication
-        from PyQt6.QtQml import QQmlApplicationEngine
+        from PyQt5.QtCore import QUrl, QCoreApplication
+        from PyQt5.QtGui import QGuiApplication
+        from PyQt5.QtQml import QQmlApplicationEngine
     except ImportError:
         try:
-            from PySide6.QtCore import QUrl, QCoreApplication
-            from PySide6.QtGui import QGuiApplication
-            from PySide6.QtQml import QQmlApplicationEngine
+            from PyQt6.QtCore import QUrl, QCoreApplication
+            from PyQt6.QtGui import QGuiApplication
+            from PyQt6.QtQml import QQmlApplicationEngine
         except ImportError:
-            print("Error: Neither PyQt6 nor PySide6 is installed.", file=sys.stderr)
-            print("Please install with: pip install PyQt6", file=sys.stderr)
-            return 1
+            try:
+                from PySide6.QtCore import QUrl, QCoreApplication
+                from PySide6.QtGui import QGuiApplication
+                from PySide6.QtQml import QQmlApplicationEngine
+            except ImportError:
+                print("Error: Neither PyQt5, PyQt6 nor PySide6 is installed.", file=sys.stderr)
+                print("Please install with: pip install PyQt5", file=sys.stderr)
+                return 1
 
     if argv is None:
         argv = sys.argv

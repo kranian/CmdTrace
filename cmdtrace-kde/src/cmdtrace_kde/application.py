@@ -15,12 +15,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
 
-# Import path resolution
-import sys
-
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
-
-from src.dbus.service import SessionService
+from .dbus.service import SessionService
 
 
 @dataclass
