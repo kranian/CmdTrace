@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  CmdTrace KDE - D-Bus Interface Definition
+  Copyright (c) 2026 kranian
+  SPDX-License-Identifier: MIT
+
+  This interface defines the contract between the Python D-Bus service
+  and the Kirigami/QML frontend for session management.
+-->
+<!DOCTYPE node PUBLIC "-//freedesktop//DTD D-BUS Object Introspection 1.0//EN"
+    "http://www.freedesktop.org/standards/dbus/1.0/introspect.dtd">
+<node name="/org/cmdtrace/kde">
+    <interface name="org.cmdtrace.kde.SessionService">
+        <!--
+            Session Listing Methods
+        -->
+
+        <!-- List all sessions with optional limit -->
+        <method name="ListSessions">
+            <arg name="limit" type="i" direction="in">
+                <annotation name="org.freedesktop.DBus.Description"
+                    value="Maximum number of sessions to return (default: 100)"/>
+            </arg>
+            <arg name="sessions" type="s" direction="out">
+                <annotation name="org.freedesktop.DBus.Description"
+                    value="JSON array of session objects"/>
+            </arg>
+        </method>
+
+        <!-- Get session details by ID -->
+        <method name="GetSession">
+            <arg name="session_id" type="s" direction="in">
+                <annotation name="org.freedesktop.DBus.Description"
+                    value="Session ID or prefix"/>
+            </arg>
+            <arg name="include_messages" type="b" direction="in">
+                <annotation name="org.freedesktop.DBus.Description"
+                    value="Include message content in response"/>
+            </arg>
+            <arg name="session" type="s" direction="out">
+                <annotation name="org.freedesktop.DBus.Description"
+                    value="JSON object with session details"/>
+            </arg>
+        </method>
+
+        <!-- Get session with insights data -->
+        <method name="GetSessionWithInsights">
+            <arg name="session_id" type="s" direction="in">
+                <annotation name="org.freedesktop.DBus.Description"
+                    value="Session ID or prefix"/>
+            </arg>
+            <arg name="session" type="s" direction="out">
+                <annotation name="org.freedesktop.DBus.Description"
+                    value="JSON object with session and insights data"/>
+            </arg>
+        </method>
+
+        <!--
+            Search Methods
+        -->
+
+        <!-- Search sessions by query -->
+        <method name="Search">
+            <arg name="query" type="s" direction="in">
+                <annotation name="org.freedesktop.DBus.Description"
+                    value="Search query (supports content:, project: operators)"/>
+            </arg>
+            <arg name="limit" type="i" direction="in">
+                <annotation name="org.freedesktop.DBus.Description"
+                    value="Maximum number of results (default: 50)"/>
+            </arg>
+            <arg name="results" type="s" direction="out">
+                <annotation name="org.freedesktop.DBus.Description"
+                    value="JSON array of matching sessions"/>
+            </arg>
+        </method>
+
+        <!--
+            Session Management Methods
+        -->
+
+        <!-- Resume a session in terminal -->
+        <method name="ResumeSession">
+            <arg name="session_id" type="s" direction="in">
+                <annotation name="org.freedesktop.DBus.Description"
+                    value="Session ID to resume"/>
+            </arg>
+            <arg name="success" type="b" direction="out">
+                <annotation name="org.freedesktop.DBus.Description"
+                    value="True if resume command was launched"/>
+            </arg>
+        </method>
+
+        <!--
+            Status Methods
+        -->
+
+        <!-- Check if CLI is available -->
+        <method name="CheckCLIStatus">
+            <arg name="available" type="b" direction="out">
+                <annotation name="org.freedesktop.DBus.Description"
+                    value="True if cmdtrace CLI is available"/>
+            </arg>
+            <arg name="version" type="s" direction="out">
+                <annotation name="org.freedesktop.DBus.Description"
+                    value="CLI version string or error message"/>
+            </arg>
+        </method>
+
+        <!--
+            Signals for UI Updates
+        -->
+
+        <!-- Emitted when session list should be refreshed -->
+        <signal name="SessionsChanged">
+            <annotation name="org.freedesktop.DBus.Description"
+                value="Emitted when session data has changed"/>
+        </signal>
+
+        <!-- Emitted when an operation fails -->
+        <signal name="OperationError">
+            <arg name="operation" type="s">
+                <annotation name="org.freedesktop.DBus.Description"
+                    value="Name of the failed operation"/>
+            </arg>
+            <arg name="error_message" type="s">
+                <annotation name="org.freedesktop.DBus.Description"
+                    value="Human-readable error description"/>
+            </arg>
+        </signal>
+
+        <!-- Emitted during long operations -->
+        <signal name="LoadingStateChanged">
+            <arg name="is_loading" type="b">
+                <annotation name="org.freedesktop.DBus.Description"
+                    value="True if loading is in progress"/>
+            </arg>
+            <arg name="operation" type="s">
+                <annotation name="org.freedesktop.DBus.Description"
+                    value="Description of current operation"/>
+            </arg>
+        </signal>
+
+        <!--
+            Properties
+        -->
+
+        <!-- Current CLI path -->
+        <property name="CLIPath" type="s" access="readwrite">
+            <annotation name="org.freedesktop.DBus.Description"
+                value="Path to cmdtrace CLI executable"/>
+        </property>
+
+        <!-- Command timeout in seconds -->
+        <property name="Timeout" type="i" access="readwrite">
+            <annotation name="org.freedesktop.DBus.Description"
+                value="Timeout for CLI commands in seconds"/>
+        </property>
+    </interface>
+</node>

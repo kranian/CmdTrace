@@ -1,0 +1,61 @@
+# CmdTrace - Docker 기반 빌드 및 테스트 서비스
+# 사용법:
+#   - TUI DEB 빌드: docker-compose run --rm build
+#   - KDE 테스트: docker-compose run --rm test-kde
+
+version: '3.8'
+
+services:
+  # ========== CmdTrace KDE 테스트 서비스 ==========
+  test-kde:
+    build:
+      context: ./cmdtrace-kde
+      dockerfile: Dockerfile
+      target: test-runner
+    volumes:
+      # 테스트 커버리지 리포트 출력
+      - ./cmdtrace-kde/coverage_report:/app/coverage_report
+    environment:
+      - PYTHONDONTWRITEBYTECODE=1
+      - PYTHONUNBUFFERED=1
+    command: >
+      pytest -v
+      --cov=src
+      --cov-report=term-missing
+      --cov-report=html:/app/coverage_report
+
+  # ========== CmdTrace KDE 빌드 서비스 ==========
+  build-kde:
+    build:
+      context: ./cmdtrace-kde
+      dockerfile: Dockerfile
+      target: packager
+    volumes:
+      - ./cmdtrace-kde/build:/output
+    command: >
+      sh -c "cp /package/cmdtrace-kde.deb /output/cmdtrace-kde_0.1.0_amd64.deb &&
+             echo '빌드 완료: cmdtrace-kde/build/cmdtrace-kde_0.1.0_amd64.deb'"
+
+  # ========== CmdTrace TUI 빌드 서비스 ==========
+  build:
+    build:
+      context: .
+      dockerfile: cmdtrace-tui/Dockerfile
+      target: packager
+    volumes:
+      # 빌드 결과물 출력 디렉토리
+      - ./cmdtrace-tui/build:/output
+    command: >
+      sh -c "cp /package/output.deb /output/cmdtrace-tui_2.4.0_amd64.deb &&
+             echo '빌드 완료: cmdtrace-tui/build/cmdtrace-tui_2.4.0_amd64.deb'"
+
+  # DEB 패키지만 추출하는 서비스
+  extract:
+    build:
+      context: .
+      dockerfile: cmdtrace-tui/Dockerfile
+      target: output
+    volumes:
+      - ./cmdtrace-tui/build:/output
+    entrypoint: [""]
+    command: ["cp", "/cmdtrace-tui.deb", "/output/cmdtrace-tui_2.4.0_amd64.deb"]

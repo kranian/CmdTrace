@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=CmdTrace TUI
+Comment=Claude Code Session Browser
+Comment[ko]=Claude Code 세션 브라우저
+Exec=cmdtrace-tui
+Icon=cmdtrace-tui
+Terminal=true
+Type=Application
+Categories=Development;Utility;ConsoleOnly;
+Keywords=claude;code;session;browser;terminal;
+StartupNotify=false

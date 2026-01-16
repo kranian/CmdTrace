@@ -465,12 +465,65 @@ website/
 
 ---
 
+## Linux TUI Version (v2.4.0+)
+
+CmdTrace TUI is a terminal-based version for Linux users.
+
+### Features
+
+- Terminal-based UI (ncurses-like interface)
+- Session browsing and search
+- Works with Claude Code sessions on Linux
+
+### Installation (Ubuntu/Debian)
+
+```bash
+# Download the latest .deb package
+wget https://github.com/johnfkoo951/CmdTrace/releases/download/v2.4.0/cmdtrace-tui_2.4.0_amd64.deb
+
+# Install
+sudo dpkg -i cmdtrace-tui_2.4.0_amd64.deb
+
+# Run
+cmdtrace-tui
+```
+
+### Build with Docker
+
+Build the DEB package without installing Swift locally:
+
+```bash
+# Clone the repository
+git clone https://github.com/johnfkoo951/CmdTrace.git
+cd CmdTrace
+
+# Build with Docker
+./build-docker.sh
+
+# Install the built package
+sudo dpkg -i cmdtrace-tui/build/cmdtrace-tui_2.4.0_amd64.deb
+```
+
+### Linux Requirements
+
+- **OS**: Ubuntu 22.04 (Jammy) or compatible
+- **Architecture**: amd64
+
+---
+
 ## Requirements
+
+### macOS (GUI Version)
 
 - **macOS**: 14.0 (Sonoma) or later
 - **Swift**: 5.9+
 - **Optional**: ccusage (for native monitoring)
 - **Optional**: claude-monitor (for TUI monitoring)
+
+### Linux (TUI Version)
+
+- **OS**: Ubuntu 22.04+ or Debian-based
+- **Architecture**: x86_64 (amd64)
 
 ---
 
