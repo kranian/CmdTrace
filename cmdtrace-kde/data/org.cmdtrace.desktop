@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=CmdTrace
+GenericName=Claude Code Session Manager
+Comment=Browse and manage Claude Code sessions
+Icon=cmdtrace
+Exec=cmdtrace-kde
+Terminal=false
+Categories=Development;Utility;
+Keywords=claude;code;session;ai;assistant;
+StartupNotify=true
+X-KDE-ServiceTypes=Plasma/Applet
