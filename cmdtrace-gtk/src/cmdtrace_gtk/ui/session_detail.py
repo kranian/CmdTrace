@@ -5,13 +5,10 @@ CmdTrace GTK 4 세션 상세 뷰
 """
 import logging
 from datetime import datetime, timezone
-from typing import Optional
 
-from gi.repository import Adw, Gdk, GLib, Gtk, GObject, Pango
+from gi.repository import Adw, GLib, GObject, Gtk, Pango
 
 from ..service.models import AgentType, Message, MessageRole, Session
-from ..service.session_service import get_session_service
-
 
 logger = logging.getLogger(__name__)
 
@@ -33,14 +30,21 @@ class SessionDetailView(Gtk.Box):
         """세션 상세 뷰 초기화"""
         super().__init__(orientation=Gtk.Orientation.VERTICAL)
 
-        self._session_service = get_session_service()
-        self._current_session: Optional[Session] = None
+        self._session_service = None  # 지연 초기화 (DI 패턴)
+        self._current_session: Session | None = None
         self._current_agent_type = AgentType.CLAUDE
         self._messages: list[Message] = []
         self._is_loading = False
 
         # UI 빌드
         self._build_ui()
+
+    def _get_session_service(self):
+        """세션 서비스 반환 (지연 초기화)"""
+        if self._session_service is None:
+            app = self.get_root().get_application()
+            self._session_service = app.get_session_service()
+        return self._session_service
 
     def _build_ui(self):
         """UI 빌드"""
@@ -227,21 +231,25 @@ class SessionDetailView(Gtk.Box):
 
         self._set_loading(True)
 
+        # 메인 스레드에서 세션 서비스 참조 획득 (DI 패턴)
+        session_service = self._get_session_service()
+
         def run_async_load():
             """별도 스레드에서 asyncio 루프 실행"""
             import asyncio
 
             async def load_and_update():
                 try:
-                    messages = await self._session_service.load_messages(
+                    await session_service.load_messages(
                         self._current_session,
                         self._current_agent_type,
                         callback=lambda m: GLib.idle_add(self._on_messages_loaded, m)
                     )
                 except Exception as e:
                     logger.error(f"메시지 로드 중 오류 발생: {e}")
+                    error_msg = f"메시지 로드 실패: {e}"
                     GLib.idle_add(lambda: self._set_loading(False))
-                    GLib.idle_add(lambda: self.emit("error-occurred", f"메시지 로드 실패: {e}"))
+                    GLib.idle_add(lambda msg=error_msg: self.emit("error-occurred", msg))
 
             # 새로운 이벤트 루프 생성 및 실행
             loop = asyncio.new_event_loop()

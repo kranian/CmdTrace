@@ -5,12 +5,10 @@ CmdTrace GTK 4 세션 목록 사이드바
 """
 import logging
 from datetime import datetime, timedelta, timezone
-from typing import Optional
 
-from gi.repository import Adw, Gdk, Gio, GLib, Gtk, GObject, Pango
+from gi.repository import Adw, Gio, GObject, Gtk, Pango
 
 from ..service.models import AgentType, Session, SessionFilter
-
 
 logger = logging.getLogger(__name__)
 
@@ -35,7 +33,7 @@ class SessionListSidebar(Gtk.Box):
 
         self._sessions: list[Session] = []
         self._filtered_sessions: list[Session] = []
-        self._selected_session: Optional[Session] = None
+        self._selected_session: Session | None = None
         self._current_agent_type = AgentType.CLAUDE
         self._search_text = ""
         self._is_loading = False

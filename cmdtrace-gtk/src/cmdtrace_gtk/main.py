@@ -9,10 +9,10 @@ import logging
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
-from gi.repository import Adw, Gdk, Gio, GLib, Gtk
+from gi.repository import Adw, Gdk, Gio, Gtk
 
+from .service.session_service import SessionService
 from .ui.main_window import MainWindow
-
 
 # 로깅 설정
 logging.basicConfig(
@@ -40,6 +40,9 @@ class CmdTraceApplication(Adw.Application):
 
         # 공유 ThreadPoolExecutor (비동기 작업용)
         self._executor = ThreadPoolExecutor(max_workers=2)
+
+        # 세션 서비스 (의존성 주입 패턴)
+        self._session_service = SessionService()
 
         # 애플리케이션 설정
         self._setup_css()
@@ -132,6 +135,10 @@ class CmdTraceApplication(Adw.Application):
     def get_executor(self) -> ThreadPoolExecutor:
         """공유 ThreadPoolExecutor 반환"""
         return self._executor
+
+    def get_session_service(self) -> SessionService:
+        """세션 서비스 반환 (의존성 주입)"""
+        return self._session_service
 
     def do_startup(self):
         """애플리케이션 시작"""

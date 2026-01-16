@@ -4,15 +4,12 @@ CmdTrace GTK 4 메인 윈도우
 Adw.ApplicationWindow를 사용한 메인 애플리케이션 윈도우
 """
 import logging
-from typing import Optional
 
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk
 
 from ..service.models import AgentType, Session
-from ..service.session_service import get_session_service
-from .session_list import SessionListSidebar
 from .session_detail import SessionDetailView
-
+from .session_list import SessionListSidebar
 
 logger = logging.getLogger(__name__)
 
@@ -30,10 +27,10 @@ class MainWindow(Adw.ApplicationWindow):
         super().__init__(application=application)
 
         self._application = application
-        self._session_service = get_session_service()
+        self._session_service = application.get_session_service()
         self._current_agent_type = AgentType.CLAUDE
         self._sessions: list[Session] = []
-        self._selected_session: Optional[Session] = None
+        self._selected_session: Session | None = None
 
         # 윈도우 기본 설정
         self.set_default_size(1200, 800)
@@ -199,14 +196,15 @@ class MainWindow(Adw.ApplicationWindow):
 
             async def load_and_update():
                 try:
-                    sessions = await self._session_service.load_sessions(
+                    await self._session_service.load_sessions(
                         self._current_agent_type,
                         callback=lambda s: GLib.idle_add(self._on_sessions_loaded, s)
                     )
                 except Exception as e:
                     logger.error(f"세션 로드 중 오류 발생: {e}")
+                    error_msg = f"세션 로드 실패: {e}"
                     GLib.idle_add(lambda: self._sidebar.set_loading(False))
-                    GLib.idle_add(lambda: self._show_toast(f"세션 로드 실패: {e}"))
+                    GLib.idle_add(lambda msg=error_msg: self._show_toast(msg))
 
             # 새로운 이벤트 루프 생성 및 실행
             loop = asyncio.new_event_loop()
